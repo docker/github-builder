@@ -228,7 +228,7 @@ env:
     --audit=false
   COSIGN_VERSION: "v3.1.6"
   LOCAL_EXPORT_DIR: "/tmp/buildx-output"
-  MATRIX_SIZE_LIMIT: "20"
+  MATRIX_SIZE_LIMIT: "64"
   BUILDX_METADATA_PROVENANCE: "false"
   BUILDX_SEND_GIT_QUERY_AS_INPUT: "true"
   NPM_CONFIG_FETCH_RETRIES: "5"
@@ -521,7 +521,7 @@ jobs:
         include: ${{ fromJson(needs.prepare.outputs.includes) }}
     outputs:
       # needs predefined outputs as we can't use dynamic ones atm: https://github.com/actions/runner/pull/2477
-      # 20 is the maximum number of platforms supported by our matrix strategy
+      # Keep one result output per platform up to MATRIX_SIZE_LIMIT.
       result_0: ${{ steps.result.outputs.result_0 }}
       result_1: ${{ steps.result.outputs.result_1 }}
       result_2: ${{ steps.result.outputs.result_2 }}
@@ -542,6 +542,50 @@ jobs:
       result_17: ${{ steps.result.outputs.result_17 }}
       result_18: ${{ steps.result.outputs.result_18 }}
       result_19: ${{ steps.result.outputs.result_19 }}
+      result_20: ${{ steps.result.outputs.result_20 }}
+      result_21: ${{ steps.result.outputs.result_21 }}
+      result_22: ${{ steps.result.outputs.result_22 }}
+      result_23: ${{ steps.result.outputs.result_23 }}
+      result_24: ${{ steps.result.outputs.result_24 }}
+      result_25: ${{ steps.result.outputs.result_25 }}
+      result_26: ${{ steps.result.outputs.result_26 }}
+      result_27: ${{ steps.result.outputs.result_27 }}
+      result_28: ${{ steps.result.outputs.result_28 }}
+      result_29: ${{ steps.result.outputs.result_29 }}
+      result_30: ${{ steps.result.outputs.result_30 }}
+      result_31: ${{ steps.result.outputs.result_31 }}
+      result_32: ${{ steps.result.outputs.result_32 }}
+      result_33: ${{ steps.result.outputs.result_33 }}
+      result_34: ${{ steps.result.outputs.result_34 }}
+      result_35: ${{ steps.result.outputs.result_35 }}
+      result_36: ${{ steps.result.outputs.result_36 }}
+      result_37: ${{ steps.result.outputs.result_37 }}
+      result_38: ${{ steps.result.outputs.result_38 }}
+      result_39: ${{ steps.result.outputs.result_39 }}
+      result_40: ${{ steps.result.outputs.result_40 }}
+      result_41: ${{ steps.result.outputs.result_41 }}
+      result_42: ${{ steps.result.outputs.result_42 }}
+      result_43: ${{ steps.result.outputs.result_43 }}
+      result_44: ${{ steps.result.outputs.result_44 }}
+      result_45: ${{ steps.result.outputs.result_45 }}
+      result_46: ${{ steps.result.outputs.result_46 }}
+      result_47: ${{ steps.result.outputs.result_47 }}
+      result_48: ${{ steps.result.outputs.result_48 }}
+      result_49: ${{ steps.result.outputs.result_49 }}
+      result_50: ${{ steps.result.outputs.result_50 }}
+      result_51: ${{ steps.result.outputs.result_51 }}
+      result_52: ${{ steps.result.outputs.result_52 }}
+      result_53: ${{ steps.result.outputs.result_53 }}
+      result_54: ${{ steps.result.outputs.result_54 }}
+      result_55: ${{ steps.result.outputs.result_55 }}
+      result_56: ${{ steps.result.outputs.result_56 }}
+      result_57: ${{ steps.result.outputs.result_57 }}
+      result_58: ${{ steps.result.outputs.result_58 }}
+      result_59: ${{ steps.result.outputs.result_59 }}
+      result_60: ${{ steps.result.outputs.result_60 }}
+      result_61: ${{ steps.result.outputs.result_61 }}
+      result_62: ${{ steps.result.outputs.result_62 }}
+      result_63: ${{ steps.result.outputs.result_63 }}
     steps:
       -
         name: Require GitHub-hosted Linux runner
