@@ -214,14 +214,14 @@ jobs:
 > [!NOTE]
 > `List` type is a newline-delimited string
 > ```yaml
-> cache-from: |
->   user/app:cache
->   type=local,src=path/to/dir
+> build-args: |
+>   VERSION=1.0.0
+>   BUILD_MODE=release
 > ```
 > 
 > `CSV` type is a comma-delimited string
 > ```yaml
-> tags: name/app:latest,name/app:1.0.0
+> platforms: linux/amd64,linux/arm64
 > ```
 
 | Name                      | Type     | Default                               | Description                                                                                                                                                                                                                                                                                                    |
@@ -339,12 +339,9 @@ jobs:
 > [!NOTE]
 > `List` type is a newline-delimited string
 > ```yaml
-> set: target.args.mybuildarg=value
-> ```
-> ```yaml
-> set: |
->   target.args.mybuildarg=value
->   foo*.args.mybuildarg=value
+> vars: |
+>   VERSION=1.0.0
+>   BUILD_MODE=release
 > ```
 
 | Name                      | Type   | Default                               | Description                                                                                                                                                                                                                                                                                          |
