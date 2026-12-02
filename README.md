@@ -27,6 +27,7 @@ ___
     * [Google Artifact Registry](#google-artifact-registry)
     * [Azure Container Registry](#azure-container-registry)
     * [Chainguard](#chainguard)
+    * [JFrog](#jfrog)
   * [Runner mapping](#runner-mapping)
   * [Registry login](#registry-login)
   * [Metadata templates](#metadata-templates)
@@ -750,6 +751,49 @@ jobs:
 The workflow runs `chainguard-dev/setup-chainctl` inside each job that needs
 registry access. The identity must be authorized for the configured APK and
 Libraries hosts as well as the target registry.
+
+#### JFrog
+
+JFrog Artifactory authentication is configured with `type: jfrog`. Grant
+`id-token: write` and configure a JFrog OIDC integration and identity mapping
+that trusts the calling workflow. See the
+[JFrog OIDC setup guide](https://github.com/jfrog/setup-jfrog-cli#connecting-to-jfrog-using-oidc-openid-connect).
+
+```yaml
+jobs:
+  bake:
+    uses: docker/github-builder/.github/workflows/bake.yml@v1
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      output: image
+      push: true
+      meta-images: acme-docker.jfrog.io/my-image
+      registry-identities: |
+        - type: jfrog
+          registry: acme-docker.jfrog.io
+          url: https://acme.jfrog.io
+          oidc_provider_name: github
+```
+
+| Name                 | Type   | Required | Description                                                   |
+|----------------------|--------|----------|---------------------------------------------------------------|
+| `type`               | String | Yes      | Must be `jfrog`.                                              |
+| `registry`           | String | Yes      | Docker registry host to authenticate against.                 |
+| `url`                | String | Yes      | JFrog Platform URL used for the OIDC token exchange.          |
+| `oidc_provider_name` | String | Yes      | OIDC provider name configured in JFrog.                       |
+| `oidc_audience`      | String | No       | Custom OIDC audience. Defaults to the repository owner's URL. |
+
+The platform URL can differ from the Docker registry host. The workflow runs
+`jfrog/setup-jfrog-cli` and passes its generated username and access token to
+`docker/login-action` within each job that needs registry access. Credentials
+are refreshed before signing and are never passed between jobs. Automatic
+JFrog build-info publishing, evidence collection, and job summaries are disabled.
+
+Use the same identity with `verify.yml` to verify private registry images.
+For private base image pulls without pushing, set `registry-login: "true"` on
+`build.yml` or `bake.yml`. Only one JFrog identity is supported per invocation.
 
 ### Runner mapping
 
