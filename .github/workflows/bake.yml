@@ -16,6 +16,11 @@ on:
         description: "Whether to distribute the build across multiple runners (one platform per runner)"
         required: false
         default: true
+      free-disk-space:
+        type: boolean
+        description: "Remove preinstalled Android and .NET SDKs from the build runner to free disk space"
+        required: false
+        default: false
       fail-fast:
         type: boolean
         description: "Whether to cancel all in-progress and queued jobs in the matrix if any job fails"
@@ -673,6 +678,14 @@ jobs:
             if (runnerEnvironment !== 'github-hosted' || runnerOS !== 'Linux') {
               core.setFailed(`This workflow requires a GitHub-hosted Linux runner, got: environment=${runnerEnvironment || 'unknown'}, os=${runnerOS || 'unknown'}`);
             }
+      -
+        name: Free disk space
+        if: ${{ inputs.free-disk-space }}
+        run: |
+          set -x
+          df -h /
+          sudo rm -rf /usr/local/lib/android/sdk /usr/share/dotnet
+          df -h /
       -
         name: Install dependencies
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0

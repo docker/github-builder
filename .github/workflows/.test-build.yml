@@ -35,6 +35,7 @@ jobs:
       id-token: write
     with:
       job-name-prefix: build-dockerhub-single
+      free-disk-space: true
       build-args: |
         VERSION={{meta.version}}
       cache: true
