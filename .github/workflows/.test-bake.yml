@@ -35,6 +35,7 @@ jobs:
       id-token: write
     with:
       job-name-prefix: bake-dockerhub-single
+      free-disk-space: true
       cache: true
       cache-scope: bake-dockerhub-single
       context: test
