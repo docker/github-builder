@@ -852,6 +852,28 @@ jobs:
           apk-host: ${{ needs.registry-identities.outputs.chainguard-apk-host }}
           libraries-host: ${{ needs.registry-identities.outputs.chainguard-libraries-host }}
       -
+        name: Authenticate to JFrog
+        id: jfrog-auth
+        if: ${{ needs.registry-identities.outputs.jfrog-enabled == 'true' }}
+        uses: jfrog/setup-jfrog-cli@49e6499259d3300095fb184a0f6c137d1d56693b # v5.3.6
+        env:
+          JF_URL: ${{ needs.registry-identities.outputs.jfrog-url }}
+        with:
+          oidc-provider-name: ${{ needs.registry-identities.outputs.jfrog-oidc-provider-name }}
+          oidc-audience: ${{ needs.registry-identities.outputs.jfrog-oidc-audience }}
+          disable-job-summary: true
+          disable-auto-build-publish: true
+          disable-auto-evidence-collection: true
+      -
+        name: Login to JFrog registry
+        if: ${{ needs.registry-identities.outputs.jfrog-enabled == 'true' }}
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry-auth: |
+            - registry: ${{ needs.registry-identities.outputs.jfrog-registry }}
+              username: ${{ steps.jfrog-auth.outputs.oidc-user }}
+              password: ${{ steps.jfrog-auth.outputs.oidc-token }}
+      -
         name: Login to registry
         if: ${{ needs.prepare.outputs.registryLogin == 'true' && env.REGISTRY_AUTHS_PRESENT == 'true' }}
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -1072,6 +1094,30 @@ jobs:
           ACR_REGISTRY: ${{ needs.registry-identities.outputs.azure-acr-registry }}
           AZURE_CORE_OUTPUT: none
         run: az acr login --name "${ACR_REGISTRY%.azurecr.io}"
+      -
+        name: Authenticate to JFrog for signing
+        id: jfrog-signing-auth
+        if: ${{ needs.prepare.outputs.sign == 'true' && inputs.output == 'image' && needs.registry-identities.outputs.jfrog-enabled == 'true' }}
+        uses: jfrog/setup-jfrog-cli@49e6499259d3300095fb184a0f6c137d1d56693b # v5.3.6
+        env:
+          JF_URL: ${{ needs.registry-identities.outputs.jfrog-url }}
+        with:
+          oidc-provider-name: ${{ needs.registry-identities.outputs.jfrog-oidc-provider-name }}
+          oidc-audience: ${{ needs.registry-identities.outputs.jfrog-oidc-audience }}
+          disable-job-summary: true
+          disable-auto-build-publish: true
+          disable-auto-evidence-collection: true
+      -
+        name: Login to JFrog registry for signing
+        if: ${{ needs.prepare.outputs.sign == 'true' && inputs.output == 'image' && needs.registry-identities.outputs.jfrog-enabled == 'true' }}
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        env:
+          DOCKER_LOGIN_SCOPE_DISABLED: true
+        with:
+          registry-auth: |
+            - registry: ${{ needs.registry-identities.outputs.jfrog-registry }}
+              username: ${{ steps.jfrog-signing-auth.outputs.oidc-user }}
+              password: ${{ steps.jfrog-signing-auth.outputs.oidc-token }}
       -
         name: Login to registry for signing
         if: ${{ needs.prepare.outputs.sign == 'true' && inputs.output == 'image' && env.REGISTRY_AUTHS_PRESENT == 'true' }}
@@ -1323,6 +1369,30 @@ jobs:
           identity: ${{ needs.registry-identities.outputs.chainguard-identity }}
           apk-host: ${{ needs.registry-identities.outputs.chainguard-apk-host }}
           libraries-host: ${{ needs.registry-identities.outputs.chainguard-libraries-host }}
+      -
+        name: Authenticate to JFrog
+        id: jfrog-auth
+        if: ${{ inputs.push && inputs.output == 'image' && needs.registry-identities.outputs.jfrog-enabled == 'true' }}
+        uses: jfrog/setup-jfrog-cli@49e6499259d3300095fb184a0f6c137d1d56693b # v5.3.6
+        env:
+          JF_URL: ${{ needs.registry-identities.outputs.jfrog-url }}
+        with:
+          oidc-provider-name: ${{ needs.registry-identities.outputs.jfrog-oidc-provider-name }}
+          oidc-audience: ${{ needs.registry-identities.outputs.jfrog-oidc-audience }}
+          disable-job-summary: true
+          disable-auto-build-publish: true
+          disable-auto-evidence-collection: true
+      -
+        name: Login to JFrog registry
+        if: ${{ inputs.push && inputs.output == 'image' && needs.registry-identities.outputs.jfrog-enabled == 'true' }}
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        env:
+          DOCKER_LOGIN_SCOPE_DISABLED: true
+        with:
+          registry-auth: |
+            - registry: ${{ needs.registry-identities.outputs.jfrog-registry }}
+              username: ${{ steps.jfrog-auth.outputs.oidc-user }}
+              password: ${{ steps.jfrog-auth.outputs.oidc-token }}
       -
         name: Login to registry
         if: ${{ inputs.push && inputs.output == 'image' && env.REGISTRY_AUTHS_PRESENT == 'true' }}

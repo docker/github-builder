@@ -91,6 +91,21 @@ on:
       chainguard-libraries-host:
         description: "Chainguard Libraries host"
         value: ${{ jobs.setup-registry-identities.outputs.chainguard-libraries-host }}
+      jfrog-enabled:
+        description: "Whether a JFrog registry identity was configured"
+        value: ${{ jobs.setup-registry-identities.outputs.jfrog-enabled }}
+      jfrog-registry:
+        description: "JFrog Docker registry host"
+        value: ${{ jobs.setup-registry-identities.outputs.jfrog-registry }}
+      jfrog-url:
+        description: "JFrog Platform URL"
+        value: ${{ jobs.setup-registry-identities.outputs.jfrog-url }}
+      jfrog-oidc-provider-name:
+        description: "JFrog OIDC provider name"
+        value: ${{ jobs.setup-registry-identities.outputs.jfrog-oidc-provider-name }}
+      jfrog-oidc-audience:
+        description: "JFrog OIDC audience"
+        value: ${{ jobs.setup-registry-identities.outputs.jfrog-oidc-audience }}
 
 env:
   RUNTIME_MODULE: "@docker/github-builder-runtime@0.110.0"
@@ -135,6 +150,11 @@ jobs:
       chainguard-identity: ${{ steps.validate.outputs.chainguard-identity }}
       chainguard-apk-host: ${{ steps.validate.outputs.chainguard-apk-host }}
       chainguard-libraries-host: ${{ steps.validate.outputs.chainguard-libraries-host }}
+      jfrog-enabled: ${{ steps.validate.outputs.jfrog-enabled }}
+      jfrog-registry: ${{ steps.validate.outputs.jfrog-registry }}
+      jfrog-url: ${{ steps.validate.outputs.jfrog-url }}
+      jfrog-oidc-provider-name: ${{ steps.validate.outputs.jfrog-oidc-provider-name }}
+      jfrog-oidc-audience: ${{ steps.validate.outputs.jfrog-oidc-audience }}
     steps:
       -
         name: Install dependencies
@@ -210,6 +230,11 @@ jobs:
               core.setOutput('chainguard-identity', '');
               core.setOutput('chainguard-apk-host', '');
               core.setOutput('chainguard-libraries-host', '');
+              core.setOutput('jfrog-enabled', 'false');
+              core.setOutput('jfrog-registry', '');
+              core.setOutput('jfrog-url', '');
+              core.setOutput('jfrog-oidc-provider-name', '');
+              core.setOutput('jfrog-oidc-audience', '');
             };
 
             const registryLogin = core.getBooleanInput('registry-login');
@@ -229,7 +254,7 @@ jobs:
             const { RegistryIdentities } = require('@docker/github-builder-runtime/lib/github-builder/registry-identities');
 
             try {
-              const { awsEcr, gcpWif, dockerhubOidc, azureAcr, chainguard } = RegistryIdentities.parse(registryIdentities);
+              const { awsEcr, gcpWif, dockerhubOidc, azureAcr, chainguard, jfrog } = RegistryIdentities.parse(registryIdentities);
               if (awsEcr) {
                 core.info(`Configured aws-ecr registry identity for ${awsEcr.registry}`);
               }
@@ -244,6 +269,9 @@ jobs:
               }
               if (chainguard) {
                 core.info(`Configured chainguard registry identity ${chainguard.identity}`);
+              }
+              if (jfrog) {
+                core.info(`Configured jfrog registry identity for ${jfrog.registry}`);
               }
 
               core.setOutput('aws-ecr-enabled', awsEcr ? 'true' : 'false');
@@ -272,6 +300,11 @@ jobs:
               core.setOutput('chainguard-identity', chainguard?.identity || '');
               core.setOutput('chainguard-apk-host', chainguard?.apkHost || '');
               core.setOutput('chainguard-libraries-host', chainguard?.librariesHost || '');
+              core.setOutput('jfrog-enabled', jfrog ? 'true' : 'false');
+              core.setOutput('jfrog-registry', jfrog?.registry || '');
+              core.setOutput('jfrog-url', jfrog?.url || '');
+              core.setOutput('jfrog-oidc-provider-name', jfrog?.oidcProviderName || '');
+              core.setOutput('jfrog-oidc-audience', jfrog?.oidcAudience || '');
             } catch (error) {
               core.setFailed(error.message || error);
             }
