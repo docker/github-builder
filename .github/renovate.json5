@@ -1,0 +1,75 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigestsToSemver",
+    "helpers:githubDigestChangelogs",
+    ":gitSignOff"
+  ],
+  "enabledManagers": ["github-actions", "custom.regex"],
+  "prConcurrentLimit": 10,
+  "prHourlyLimit": 0,
+  "minimumReleaseAge": "2 days",
+  "internalChecksFilter": "strict",
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "commitMessageSuffix": ""
+  },
+  "labels": ["area/dependencies", "bot"],
+  "semanticCommits": "disabled",
+  "commitMessagePrefix": "deps{{#if isVulnerabilityAlert}}(security){{/if}}:",
+  "customManagers": [
+    {
+      // Keep runner labels in workflow inputs, test callers, and README examples in sync.
+      "customType": "regex",
+      "managerFilePatterns": [".github/workflows/{build,bake,.test-build,.test-bake}.yml", "README.md"],
+      "matchStrings": [
+        "(?:[ \\t]+(?:default|linux(?:/arm(?:64)?)?)=|\\brunner: )ubuntu-(?<currentValue>[0-9]+\\.[0-9]+(?:-arm)?)[ \\t]*(?:\\r?\\n|$)"
+      ],
+      "datasourceTemplate": "github-runners",
+      "depNameTemplate": "ubuntu",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [".github/workflows/*.yml"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)[ \\t]*\\r?\\n[ \\t]+\\w+: \"(?:[^\"\\s]+[:@])?(?<currentValue>(?:qemu-v|v)?[0-9][0-9A-Za-z.+-]*)\""
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      // Use the CI commit scope for GitHub Actions updates.
+      "matchManagers": ["github-actions"],
+      "commitMessagePrefix": "deps(ci{{#if isVulnerabilityAlert}},security{{/if}}):"
+    },
+    {
+      // Pick up Docker and Moby packages without the release cooldown.
+      "matchPackageNames": ["docker/**", "@docker/**", "moby/**"],
+      "minimumReleaseAge": null
+    },
+    {
+      // Follow stable BuildKit image tags such as v0.35.2.
+      "matchPackageNames": ["moby/buildkit"],
+      "allowedVersions": "/^v[0-9]+\\.[0-9]+\\.[0-9]+$/"
+    },
+    {
+      // Follow stable scanner image tags such as 1.13.0.
+      "matchPackageNames": ["docker/buildkit-syft-scanner"],
+      "allowedVersions": "/^[0-9]+\\.[0-9]+\\.[0-9]+$/"
+    },
+    {
+      // Compare the QEMU version and numeric build revision in binfmt image tags.
+      "matchPackageNames": ["tonistiigi/binfmt"],
+      "versioning": "regex:^qemu-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<build>\\d+)$"
+    },
+    {
+      // Show the dependency and both versions in bump titles, omitting leading v prefixes.
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "commitMessageAction": "bump",
+      "commitMessageTopic": "{{{depName}}}",
+      "commitMessageExtra": "from {{{replace '^v' '' currentValue}}} to {{{replace '^v' '' newValue}}}"
+    }
+  ]
+}
