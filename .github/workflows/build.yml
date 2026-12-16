@@ -861,7 +861,7 @@ jobs:
         name: Authenticate to JFrog
         id: jfrog-auth
         if: ${{ needs.registry-identities.outputs.jfrog-enabled == 'true' }}
-        uses: jfrog/setup-jfrog-cli@49e6499259d3300095fb184a0f6c137d1d56693b # v5.3.6
+        uses: jfrog/setup-jfrog-cli@6675b0cafba62cbd35fa7ea400b8add57b450719 # v5.3.7
         env:
           JF_URL: ${{ needs.registry-identities.outputs.jfrog-url }}
         with:
@@ -1104,7 +1104,7 @@ jobs:
         name: Authenticate to JFrog for signing
         id: jfrog-signing-auth
         if: ${{ needs.prepare.outputs.sign == 'true' && inputs.output == 'image' && needs.registry-identities.outputs.jfrog-enabled == 'true' }}
-        uses: jfrog/setup-jfrog-cli@49e6499259d3300095fb184a0f6c137d1d56693b # v5.3.6
+        uses: jfrog/setup-jfrog-cli@6675b0cafba62cbd35fa7ea400b8add57b450719 # v5.3.7
         env:
           JF_URL: ${{ needs.registry-identities.outputs.jfrog-url }}
         with:
@@ -1379,7 +1379,7 @@ jobs:
         name: Authenticate to JFrog
         id: jfrog-auth
         if: ${{ inputs.push && inputs.output == 'image' && needs.registry-identities.outputs.jfrog-enabled == 'true' }}
-        uses: jfrog/setup-jfrog-cli@49e6499259d3300095fb184a0f6c137d1d56693b # v5.3.6
+        uses: jfrog/setup-jfrog-cli@6675b0cafba62cbd35fa7ea400b8add57b450719 # v5.3.7
         env:
           JF_URL: ${{ needs.registry-identities.outputs.jfrog-url }}
         with:
