@@ -221,7 +221,7 @@ env:
   # renovate: datasource=docker depName=tonistiigi/binfmt
   BINFMT_IMAGE: "tonistiigi/binfmt:qemu-v10.2.3-68"
   # renovate: datasource=npm depName=@docker/github-builder-runtime
-  RUNTIME_MODULE: "@docker/github-builder-runtime@0.110.0"
+  RUNTIME_MODULE: "@docker/github-builder-runtime@0.112.0"
   RUNTIME_INSTALL_ARGS: |
     --loglevel=error
     --no-save
@@ -320,8 +320,8 @@ jobs:
             ${{ env.BINFMT_IMAGE }}
         with:
           script: |
-            const { OCI } = require('@docker/github-builder-runtime/lib/oci/oci');
             const { Sigstore } = require('@docker/github-builder-runtime/lib/sigstore/sigstore');
+            const { Util } = require('@docker/github-builder-runtime/lib/util');
 
             const sigstore = new Sigstore();
             
@@ -330,7 +330,7 @@ jobs:
                 await core.group(`Verifying ${image}`, async () => {
                   await sigstore.verifyImageAttestations(image, {
                     certificateIdentityRegexp: `^https://github.com/docker/github-builder(-experimental)?/.github/workflows/bake.yml.*$`,
-                    platform: OCI.defaultPlatform()
+                    platform: Util.defaultPlatform()
                   });
                 });
               } catch (error) {
