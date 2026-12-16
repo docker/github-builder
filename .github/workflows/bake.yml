@@ -210,7 +210,7 @@ env:
   # renovate: datasource=docker depName=tonistiigi/binfmt
   BINFMT_IMAGE: "tonistiigi/binfmt:qemu-v10.2.3-68"
   # renovate: datasource=npm depName=@docker/github-builder-runtime
-  RUNTIME_MODULE: "@docker/github-builder-runtime@0.110.0"
+  RUNTIME_MODULE: "@docker/github-builder-runtime@0.112.0"
   RUNTIME_INSTALL_ARGS: |
     --loglevel=error
     --no-save
