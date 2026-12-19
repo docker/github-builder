@@ -221,7 +221,7 @@ env:
     --fund=false
     --audit=false
   # renovate: datasource=github-releases depName=sigstore/cosign
-  COSIGN_VERSION: "v3.1.6"
+  COSIGN_VERSION: "v3.1.7"
   LOCAL_EXPORT_DIR: "/tmp/buildx-output"
   MATRIX_SIZE_LIMIT: "64"
   BUILDX_METADATA_PROVENANCE: "false"
