@@ -3,6 +3,10 @@ name: setup-registry-identities
 on:
   workflow_call:
     inputs:
+      job-name-prefix:
+        type: string
+        description: "Prefix to include in reusable workflow job matrix names in the GitHub Actions UI"
+        required: false
       registry-identities:
         type: string
         description: "Keyless registry identity configuration as YAML objects"
@@ -124,6 +128,10 @@ env:
 jobs:
   setup-registry-identities:
     runs-on: ubuntu-26.04
+    strategy:
+      matrix:
+        include:
+          - name: ${{ inputs.job-name-prefix }}
     outputs:
       aws-ecr-enabled: ${{ steps.validate.outputs.aws-ecr-enabled }}
       aws-ecr-registry: ${{ steps.validate.outputs.aws-ecr-registry }}
