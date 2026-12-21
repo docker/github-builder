@@ -232,6 +232,7 @@ jobs:
   registry-identities:
     uses: ./.github/workflows/setup-registry-identities.yml
     with:
+      job-name-prefix: ${{ inputs.job-name-prefix }}
       registry-login: ${{ inputs.registry-login == 'true' || (inputs.registry-login == 'auto' && inputs.push && inputs.output == 'image') }}
       registry-identities: ${{ inputs.registry-identities }}
 
